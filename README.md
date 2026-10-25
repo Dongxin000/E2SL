@@ -10,22 +10,63 @@ Please refer to [Project](https://dongxin000.github.io/E2SL/).
 ## Requirements
 - Please install requirements:
 ```bash
-pip install requirements.txt
+pip install -r requirements.txt
 ```
 
 - Addtional
 This project additionally relies on [custom CUDA kernels](https://github.com/SimonTheVillain/giga_depth). Therefore, a properly configured NVIDIA GPU environment is required. In particular, our implementation is built and tested with `CUDA 11`, together with a compatible PyTorch version and the necessary build tools for compiling custom CUDA/C++ extensions, e.g., `ninja`.
 
 
-## Usage
-- Download dataset by [link](https://pan.baidu.com/s/1eOP0dTxZbJ2Xu4zTOSq2jA?pwd=95aq).
-- To start training, please specify the config file, the dataset path, and the directory for saving model checkpoints, then run:
+## Downloads
 
-```bash
-python3 train.py --config_file=configs/E2SL.yaml --dataset_path=/path/to/dataset --model_path=/path/to/save/checkpoints
+- **Dataset:** [Download from USTC Cloud](https://pan.ustc.edu.cn/share/index/f0fe2d6c72664d078008).
+- **Pretrained model:** [Download from USTC Cloud](https://pan.ustc.edu.cn/share/index/44e482a2203444b98cb1).
+
+## Dataset Structure
+
+The renumbered training archive, `train_out_0_first10000_renumbered_no_e2vid.zip`, contains **10,000 training samples**, with consecutive five-digit IDs from `00001` to `10000`. The samples are selected using the same rule as the training loader: sort each modality's filenames and take the first 10,000 entries. The same new ID is assigned to all files belonging to a sample.
+
+After extraction, the training directory has the following structure:
+
+```text
+dataset
+├── left/
+│   ├── 00001_rgb.png
+│   └── ...                  # through 10000_rgb.png
+├── rawprj/
+│   ├── 00001.exr
+│   └── ...                  # through 10000.exr
+├── rawbg/
+│   ├── 00001.exr
+│   └── ...                  # through 10000.exr
+├── disparity/
+│   ├── 00001_gt.pfm
+│   └── ...                  # through 10000_gt.pfm
+├── msk/
+│   ├── 00001_msk.png
+│   └── ...                  # through 10000_msk.png
 ```
 
-- For inference, you can change input data path of `demo.py`, and run:
+## Usage
+
+### Training
+
+After configuring the dataset paths above, specify the config file and the directory for saving model checkpoints:
+
+```bash
+python3 train.py --config_file=configs/E2SL.yaml --dataset_path=/data/E2SL_dataset --model_path=/path/to/save/checkpoints/
+```
+
+### Inference
+
+Download and extract the pretrained model, then set both paths in `demo.py`:
+
+```python
+filepath = '/path/to/inference_dataset'  # Contains left/*.png
+model_path = '/path/to/pretrained_model.pt'
+```
+
+Then run:
 ```bash
 python3 demo.py
 ```
